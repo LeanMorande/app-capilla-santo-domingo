@@ -8,7 +8,7 @@
 #
 # Nota: `dist/` NO está en el repositorio (lo genera el build). El dashboard de
 # Cloudflare (GitHub connector) normalmente ejecuta `npm run build` solo.
-name = "ccc"
+name = "app-capilla-santo-domingo"
 main = "worker.js"
 compatibility_date = "2026-08-31"
 
