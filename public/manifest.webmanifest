@@ -1,0 +1,20 @@
+{
+  "name": "Capilla de Santo Domingo",
+  "short_name": "Santo Domingo",
+  "description": "Guía audiovisual accesible de la Capilla de Santo Domingo.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b0d",
+  "theme_color": "#090b0d",
+  "icons": [
+    {
+      "src": "/capilla-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

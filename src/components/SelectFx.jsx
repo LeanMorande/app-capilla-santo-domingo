@@ -46,7 +46,7 @@ export default function SelectFx({ phase, id, img, out }) {
           salto/parpadeo entre IMAGE y FLASH. */}
       {img && (phase === "IMAGE" || phase === "FLASH") && (
         <>
-          <img src="/SobreFondo.webp" className="selectfx-bg" alt="Fondo sacro" />
+          <div className="selectfx-bg selectfx-bg-neutral" aria-hidden="true" />
           <img
             className={"selectfx-img" + (phase === "FLASH" ? " selectfx-img-flash" : "")}
             src={img}

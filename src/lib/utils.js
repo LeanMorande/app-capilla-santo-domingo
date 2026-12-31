@@ -10,6 +10,13 @@ export function fmtTime(s) {
   return m + ":" + String(ss).padStart(2, "0");
 }
 
+/** Limita un número a un intervalo y usa fallback si el valor no es finito. */
+export function clamp(value, minimum, maximum, fallback = minimum) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return fallback;
+  return Math.min(maximum, Math.max(minimum, numeric));
+}
+
 /** Crea un Blob WAV silencioso de `seconds` (utilidad para pruebas). */
 export function makeSilence(seconds) {
   const sr = 8000,

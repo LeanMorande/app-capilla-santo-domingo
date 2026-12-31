@@ -11,7 +11,7 @@ import { fmtTime } from "../lib/utils.js";
 import Teleprompter from "./Teleprompter.jsx";
 import SmartImg from "./SmartImg.jsx";
 
-const FIRMA = "† CEMENTERIO CATÓLICO DE COLONIA CRESPO";
+const FIRMA = "† CAPILLA DE SANTO DOMINGO";
 
 export default function StepLayout({
   id,

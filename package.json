@@ -2,10 +2,12 @@
   "name": "app-capilla-santo-domingo",
   "private": true,
   "version": "1.0.0",
+  "description": "Guía audiovisual accesible de la Capilla de Santo Domingo.",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "check:data": "node scripts/check-data.mjs",
+    "build": "npm run check:data && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

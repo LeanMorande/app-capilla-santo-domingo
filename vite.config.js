@@ -1,9 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Configuración Vite para el recorrido espiritual.
-// Los audios se sirven desde la carpeta pública: /sounds/*.mp3
+// Configuración Vite para la aplicación web modular.
 export default defineConfig({
+  base: "/",
   plugins: [react()],
   server: {
     host: true,
@@ -12,5 +12,6 @@ export default defineConfig({
   build: {
     outDir: "dist",
     assetsDir: "assets",
+    target: "es2018",
   },
 });

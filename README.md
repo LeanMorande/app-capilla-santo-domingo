@@ -1,85 +1,63 @@
-# Cementerio Católico de Colonia Crespo · Reza por tus difuntos
+# Capilla de Santo Domingo
 
-App React (Vite) que modula la experiencia espiritual. Modularizado desde un
-archivo único `app.jsx` a una arquitectura de componentes escalable.
+Aplicación web React/Vite, pensada para acceso por QR, con una interfaz oscura,
+alto contraste, tipografía grande y controles táctiles aptos para adultos
+mayores.
 
-## Requisitos
-
-- Node.js 18+ (npm incluido)
-
-## Instalación
+## Desarrollo local
 
 ```bash
 npm install
-```
-
-## Desarrollo
-
-```bash
 npm run dev
 ```
 
-Abre `http://localhost:5173`.
+La dirección local predeterminada es `http://localhost:5173`.
 
-## Build de producción
+## Rutas
+
+- `/` — Hub con los cinco módulos.
+- `/modulo/bautismo` — guía de escenas del Bautismo.
+- `/modulo/presbiterio` — guía de escenas del Presbiterio.
+- `/modulo/rosario` — guía por misterios.
+- `/modulo/viacrucis` — guía de las catorce estaciones.
+- `/triptico` — visor de paneo/zoom sincronizado con audio.
+- `/cierre` — despedida y calificación.
+
+Los módulos se publican de forma incremental desde
+`src/data/modules.js`. Por defecto están en `coming_soon`. Para probarlos se
+pueden añadir sus slugs a `PREVIEW_ACTIVE_MODULES`; por ejemplo:
+
+```js
+export const PREVIEW_ACTIVE_MODULES = ["bautismo", "triptico"];
+```
+
+Los contenidos editables están en `src/data/bautismo.js`,
+`presbiterio.js`, `rosario.js`, `viacrucis.js` y `triptico.js`.
+Sus IDs, medios obligatorios, valores de cámara y rangos de tiempo se validan
+con `src/data/validation.js`.
+
+## Opiniones y privacidad
+
+El envío está desactivado a propósito. `src/config/runtime.js` contiene la
+constante `FEEDBACK_ENDPOINT` vacía y un TODO. No se publica, envía ni registra
+información hasta definir un endpoint propio y su política de tratamiento.
+
+## Build
 
 ```bash
+npm run check:data
 npm run build
 npm run preview
 ```
 
-## Estructura de carpetas
+El build ejecuta la validación estructural. Para exigir también todos los
+medios antes de publicar un módulo se puede usar
+`npm run check:data -- --strict-media`.
 
-```
-ccc/
-├── index.html                 # Entrada HTML (montaje de React)
-├── package.json
-├── vite.config.js
-├── public/
-│   └── sounds/                # ► COLOCA AQUÍ LOS MP3 (se sirven en /sounds/)
-│       ├── intro_angel.mp3
-│       ├── paso_1.mp3
-│       ├── paso_2.mp3
-│       ├── paso_3.mp3
-│       ├── paso_4.mp3
-│       └── paso_5.mp3
-└── src/
-    ├── main.jsx               # Entry de React
-    ├── App.jsx                # Orquestador + motor de audio + estado
-    ├── config/
-    │   └── defaults.js        # Constantes, imágenes, buildDefaults() con rutas /sounds/
-    ├── lib/
-    │   ├── audio.js           # unlockAudio(), probeDuration()
-    │   └── utils.js           # fmtTime(), makeSilence()
-    ├── components/
-    │   ├── icons.jsx
-    │   ├── Watermark.jsx
-    │   ├── SpeakerPanel.jsx
-    │   ├── Teleprompter.jsx
-    │   ├── LiveCaption.jsx
-    │   ├── WelcomeScreen.jsx
-    │   ├── SelectScreen.jsx
-    │   ├── PathScreen.jsx
-    │   ├── FinScreen.jsx
-    │   └── ConfigScreen.jsx
-    └── styles/
-        └── css.js             # Estilos globales
-```
+`wrangler.toml` publica `dist/` con el nombre
+`app-capilla-santo-domingo`, con fallback SPA explícito para recargas directas.
+El Worker sirve primero el documento HTML de la aplicación sin reescribir los
+assets estáticos.
 
-## Audios
-
-Todos los audios se cargan por ruta estática desde `/sounds/` (carpeta `public/sounds/`).
-Los nombres por defecto en `src/config/defaults.js` son:
-
-- `/sounds/intro_angel.mp3` — presentación del Ángel
-- `/sounds/paso_1.mp3` … `/sounds/paso_5.mp3` — pasos del camino
-
-Puedes editar las rutas en la pantalla de Configuración o directamente en `defaults.js`.
-
-## Configuración
-
-La pantalla **Config · pruebas** (ruta por defecto, será eliminada en producción)
-permite editar textos y rutas `/sounds/`, y simular el QR (`#visita`).
-
-El estado inicial está **incrustado en el código** (`buildDefaults()`). Se persiste
-opcionalmente en `localStorage` (sin blobs).
+Los archivos multimedia del proyecto de origen no participan en el build y se
+conservan aislados en `legacy-media/`.

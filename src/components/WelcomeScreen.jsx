@@ -37,9 +37,9 @@ export default function WelcomeScreen({ cfg, onStart, admin, onToggleAdmin, fxPh
             <Ic.Cross s={44} />
           </div>
           <h1 className="stitle">
-            <span className="stitle-l1">Cementerio Católico</span>
+            <span className="stitle-l1">Capilla</span>
             <span className="stitle-l2">de</span>
-            <span className="stitle-l3">Colonia Crespo</span>
+            <span className="stitle-l3">Santo Domingo</span>
           </h1>
           <div className="sdiv" />
           <p className="stext">{cfg.bienvenida.subtitulo}</p>

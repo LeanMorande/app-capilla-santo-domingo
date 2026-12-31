@@ -1,85 +1,54 @@
-# AYUDA-MEMORIA · Proyecto CCC (Cementerio Católico de Colonia Crespo)
+# Mapa de la aplicación
 
-> **Para qué:** resumen breve y accionable de la arquitectura, decisiones clave y
-> limitaciones, para que una IA (o un humano) con poco contexto vuelva rápido.
-> NO pretende explicar todo: es el "mapa" para no romper lo que ya funciona.
+## Punto de entrada
 
----
+- `src/main.jsx` monta React.
+- `src/App.jsx` resuelve las cinco rutas públicas sin agregar un router externo.
+- Los estilos compartidos y la capa dark-mode están en `src/styles/css.js`.
 
-## Proyecto y despliegue
-- **App React (Vite).** Entrada: `src/main.jsx` → `src/App.jsx`. Motor de audio y
-  config: `src/lib/*`, `src/config/defaults.js`.
-- **Hosting:** sitio estático en **Cloudflare Workers Assets** (dominio
-  `ccc.camposanto.workers.dev`). Se despliega desde el repo/push a `main` (el
-  dashboard construye `npm run build`) o, localmente, con
-  `npm run build && npx wrangler deploy` (config en `wrangler.toml`,
-  `name = "ccc"`, assets en `dist/`).
-- **⚠️ Renombrado Worker → ccc:** el nombre real del Worker se configura en
-  `wrangler.toml` (`name = "ccc"`) y debía corresponder con el Worker creado en
-  el dashboard. El dominio final es `ccc.camposanto.workers.dev`. `dist/` NO está
-  en git: lo genera `npm run build`.
-- **Audios:** archivos MP3 en `public/sounds/*.mp3` (se copian a `dist/sounds/`).
-  Imágenes OG en `public/`.
+## Publicación incremental
 
-## ⚠️ CÓDIGO QUE NO SE TOCA A LA LIGERA (y por qué)
-- **Audio reproduce desde BLOB**, NO por streaming directo (decisión clave, §"Cómo
-  funciona el audio" más abajo).
-- **NO volver a `preload="auto"`** ni a reintentos `.mp3 → .MP3`: eso reintrodujo
-  reinicios a 0 en móvil.
-- **`m7_canto`/Miserere** y otros pasos largos dependen de la solución Blob para el seek.
+El registro único vive en `src/data/modules.js`. Cada entrada define `id`,
+`slug`, `title`, `subtitle`, `route`, `icon` y `status`.
 
-## Qué limita (información de contexto)
-- Los `.mp3` que sirven MP3 por streaming al <audio> NO son fiables para *seek* porque
-  **Cloudflare no responde `HTTP Range/206`** (devuelve `200` con el archivo completo,
-  ignorando el `Range`). Confirmado con `curl`. → Por eso se descarga completo a un Blob.
-- En Desktop no se notaba el bug (buffer completo antes de buscar); se manifestaba en
-  Chrome/Android móvil (el `<audio>` no arma `seekable` → volvía a 0 al hacer seek).
-- **Costo del approach Blob:** cada audio debe descargarse completo una vez (los cantos
-  ≈12 MB tardan unos segundos); mitigado con precarga en paralelo (ver motor de audio).
+Estados admitidos:
 
-## Cómo funciona el audio (resumen algorítmico)
-1. `<audio ref={audioRef}>` con `preload="metadata"` (único elemento).
-2. `getBlobSource(url)` → descarga el `.mp3` completo (`fetch`→`.blob()`→
-   `URL.createObjectURL`) y lo cachea en `blobUrlRef` (Map FIFO, máx. `BLOB_CACHE_MAX = 8`).
-3. `playUrl(url)` / `loadAudio(url, autoplay)` reproducen siempre desde ese **objectURL**,
-   no desde la URL de red. Fallback a streaming si el Blob falla.
-4. `prefetchBlob(url)` descarga en paralelo SIN reproducir (para precargar).
-5. Precarga automática: intro al entrar en "welcome"; primeros pasos al elegir camino
-   (`onSelect`); pasos siguientes vía `prefetchNeighbors` mientras suena cada paso.
-6. `applySeek(a, target)`: si el audio suena, SOLO asigna `currentTime` (sin pausar ni
-   forzar play); un watchdog suave re-asegura si quedó detrás. (Con Blob, `seekable` es
-   completo por lo que el seek siempre respeta la posición.)
-7. Anclando a paso fin no reproduce → `stopAudio`, cambia ruta a "fin".
+- `coming_soon`: muestra una pantalla amable de preparación.
+- `active`: habilita el reproductor o visor correspondiente.
+- `hidden`: no aparece en el Hub y no publica la ruta.
 
-## Autoplay móvil (regla que conservar)
-- `unlockAudio()` (desbloquea el `AudioContext`) se llama en gestos de usuario
-  (`iniciarVisita`, togglePlay) y antes de cada `play()`.
-- La primera reproducción que "abra el sonido" debe venir de una interacción (ej. el
-  botón Iniciar / elegir opción). El resto de pasos se encadenan por esa sesión ya activa.
+`PREVIEW_ACTIVE_MODULES` es solo para pruebas locales; debe quedar vacío al
+publicar módulos pendientes.
 
-## Estructura / navegación de rutas
-Rutas: `welcome` → `config | select | path | fin`.
-- `welcome`: pantalla previa / QR → `iniciarVisita()` → `select`.
-- `select`: elige camino (María/Padre/Jesús) → `onSelect(id)` → `path`.
-- `path`: reproduce el array de pasos (`getPath(id)`); `PathScreen` muestra guiado.
-- `fin`: fin de recorrido → "fin".
+## Contenidos
 
-## Configuración de contenidos
-- Editable en backoffice (`ConfigScreen`) y persistida en `localStorage` bajo
-  `ccn-v6`; los valores por defecto vienen de `src/config/defaults.js`.
-- "Voces" agrupan estilo recorrido; los ~pasos por camino agrupan audio/imagen/
-  subtítulo.
+- `bautismo.js`, `presbiterio.js`, `rosario.js` y `viacrucis.js` alimentan el
+  reproductor por escenas.
+- Cada escena admite `audioUrl`, `imageUrl`, `title`, `subtitle` y `body`.
+- `triptico.js` mantiene cuatro zonas de cámara con tiempos y transform-origin.
+- La imagen de prueba `/triptico-preview.svg` permite validar el movimiento sin
+  depender de un material final.
+- `src/data/validation.js` valida catálogo, escenas, medios, tiempos y cámara.
+  El comando `npm run check:data` también se ejecuta dentro del build.
 
-## Cómo diagnosticar rápido si algo de audio falla otra vez
-1. Verifica con devtools (chomeo escritorio) que el `src` del `<audio>` sea `blob:…`
-   y que `seekable` sea `[0..durComplete]`.
-2. Si volvió a reproducirse por la URL directa (no `blob:`), el fallback a streaming
-   se activó → revisá `getBlobSource` (¿está bloqueado por CORS/politica o falla fetch?).
-3. `curl -I -H "Range: bytes=0-1023" <url-mp3>` → si responde `200` completo (no `206`),
-   reafirma que NO se puede depender del streaming (la causa original).
+## Robustez de audio, rutas y errores
 
-## Recordatorio de convenciones internas
-- Todos los audios en `public/sounds/*.mp3` en MINÚSCULA.
-- Un solo elemento `<audio>` en todo el recorrido.
-- El instrumento de debug temporal (eruda + `logAudio`) YA está quitado y no debe
-  volver a producción.
+- Los audios se descargan a Blob antes de reproducirse para mantener el seek
+  fiable sin depender de HTTP Range/206. Cada cambio de escena aborta la carga
+  anterior y limpia el elemento.
+- El Worker reescribe las recargas directas de la SPA a `index.html` sin alterar
+  assets estáticos.
+- `GlobalErrorBoundary` ofrece una recuperación global con botón de retorno al
+  inicio si React encuentra un error inesperado.
+
+## Cierre
+
+`src/components/FeedbackScreen.jsx` conserva la despedida de dos fases y la
+calificación por estrellas. El envío queda apagado mientras
+`src/config/runtime.js` tenga `FEEDBACK_ENDPOINT = ""`.
+
+## Medios del proyecto anterior
+
+Los 122 archivos multimedia y las dos notas heredadas se aíslan fuera de
+`public/`, dentro de `legacy-media/`, para que no se copien a `dist/` y no entren
+en Git. La aplicación nueva no importa ninguno de estos archivos.

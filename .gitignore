@@ -3,6 +3,8 @@ node_modules/
 
 # Build
 dist/
+.vite/
+coverage/
 
 # Logs
 *.log
@@ -11,14 +13,21 @@ npm-debug.log*
 # Temporales locales
 vite_out.txt
 .continue/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
 
 # Sistema
 .DS_Store
 Thumbs.db
 
 # Entorno
-.env
-.env.local
+.env*
 
 # VS Code
 .vscode/
+
+# Respaldo multimedia heredado (no participa del build)
+legacy-media/

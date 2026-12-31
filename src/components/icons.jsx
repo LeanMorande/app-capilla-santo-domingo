@@ -92,6 +92,56 @@ export const Ic = {
       <path d="M14 14h3v3h-3zM21 14h.01M14 21h.01M18 18h3v3h-3z" />
     </svg>
   ),
+  Home: (p) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m3 11 9-8 9 8" />
+      <path d="M5.5 9.5V21h13V9.5M9.5 21v-7h5v7" />
+    </svg>
+  ),
+  Baptism: (p) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2.8S6.5 9 6.5 13.3a5.5 5.5 0 0 0 11 0C17.5 9 12 2.8 12 2.8Z" />
+      <path d="M9.2 14.2c.4 1.5 1.3 2.2 2.8 2.4" />
+      <path d="M4 21h16" />
+    </svg>
+  ),
+  Church: (p) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v5M9.8 5.5h4.4M4 21V10l8-5 8 5v11H4Z" />
+      <path d="M8 21v-5h8v5M7 11h.01M17 11h.01" />
+    </svg>
+  ),
+  Rosary: (p) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="4" r="1.4" />
+      <circle cx="17.5" cy="6.5" r="1.4" />
+      <circle cx="19.5" cy="12" r="1.4" />
+      <circle cx="16.5" cy="17" r="1.4" />
+      <circle cx="7.5" cy="17" r="1.4" />
+      <circle cx="4.5" cy="12" r="1.4" />
+      <circle cx="6.5" cy="6.5" r="1.4" />
+      <path d="M12 18.5v3M10.5 20h3" />
+    </svg>
+  ),
+  Stations: (p) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v8M8.5 6.5h7M5 21c1.5-4.8 4.1-7.1 7-7.1 2.4 0 4.4 1.7 5.5 5.1" />
+      <circle cx="5" cy="21" r="1" />
+      <path d="m15.5 21 2 2 3.5-4" />
+    </svg>
+  ),
+  Triptych: (p) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m3 5 5-2v18l-5-2V5ZM8 3h8v18H8M16 3l5 2v14l-5 2" />
+      <path d="M12 7v5M9.8 9.5h4.4M11 17l1-2 1 2" />
+    </svg>
+  ),
+  Clock: (p) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  ),
   Gear: (p) => (
     <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
       <circle cx="12" cy="12" r="3.2" />
