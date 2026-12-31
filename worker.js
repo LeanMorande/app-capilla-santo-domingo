@@ -1,3 +1,19 @@
+export const SPA_ROUTES = Object.freeze([
+  "/",
+  "/modulo/bautismo",
+  "/modulo/presbiterio",
+  "/modulo/rosario",
+  "/modulo/viacrucis",
+  "/triptico",
+  "/cierre",
+]);
+
+export const CACHE_CONTROL = Object.freeze({
+  document: "no-store, max-age=0",
+  revalidate: "no-cache, max-age=0, must-revalidate",
+  immutableAsset: "public, max-age=31536000, immutable",
+});
+
 const KNOWN_APP_ROUTE =
   /^\/(?:modulo\/[^/]+\/?|triptico\/?|cierre\/?|)$/;
 
@@ -16,6 +32,41 @@ export function isSpaNavigationRequest(request) {
   return isHtmlNavigation && !lastSegment.includes(".");
 }
 
+export function withCachePolicy(response, pathname) {
+  let cacheControl = null;
+  const contentType = response.headers.get("Content-Type") || "";
+
+  if (
+    pathname === "/index.html" ||
+    contentType.toLowerCase().includes("text/html")
+  ) {
+    cacheControl = CACHE_CONTROL.document;
+  } else if (
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/capilla-icon.svg"
+  ) {
+    cacheControl =
+      response.status < 400
+        ? CACHE_CONTROL.revalidate
+        : CACHE_CONTROL.document;
+  } else if (pathname.startsWith("/assets/")) {
+    cacheControl =
+      response.status < 400
+        ? CACHE_CONTROL.immutableAsset
+        : CACHE_CONTROL.document;
+  }
+
+  if (!cacheControl) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", cacheControl);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request, env) {
     try {
@@ -25,15 +76,22 @@ export default {
 
       if (isSpaNavigationRequest(request)) {
         const indexUrl = new URL("/index.html", request.url);
-        return await env.ASSETS.fetch(new Request(indexUrl, request));
+        const response = await env.ASSETS.fetch(
+          new Request(indexUrl, request)
+        );
+        return withCachePolicy(response, "/index.html");
       }
 
-      return await env.ASSETS.fetch(request);
+      const response = await env.ASSETS.fetch(request);
+      return withCachePolicy(response, new URL(request.url).pathname);
     } catch (error) {
       console.error("No se pudo servir el recurso solicitado:", error);
       return new Response("El recurso temporalmente no está disponible.", {
         status: 503,
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        headers: {
+          "Cache-Control": CACHE_CONTROL.document,
+          "Content-Type": "text/plain; charset=utf-8",
+        },
       });
     }
   },

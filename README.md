@@ -52,6 +52,7 @@ estado `disabled` y aplica un timeout sin contactar ningún servicio.
 ## Validación y build
 
 ```bash
+npm run check:hygiene
 npm run check:data
 npm test
 npm run build
@@ -84,13 +85,17 @@ de Capilla de Santo Domingo:
 - `CLOUDFLARE_ACCOUNT_ID`: identificador de la cuenta Cloudflare.
 
 Nunca guardar estos valores en `.env`, en `wrangler.toml` ni en el código. El
-workflow ejecuta `npm ci`, `npm test` y `npm run build` antes de
+workflow ejecuta `npm ci`, `npm run check:hygiene`, `npm test` y
+`npm run build` antes de
 `npx wrangler deploy`.
+
+El procedimiento de alta de secrets, verificación posterior y rollback está en
+[`docs/RUNBOOK_OPERATIVO.md`](docs/RUNBOOK_OPERATIVO.md).
 
 ### Humo posterior al despliegue
 
-1. Abrir `/` y recargar directamente `/modulo/bautismo`, `/triptico` y
-   `/cierre`; todas deben responder 200.
+1. Abrir `/` y recargar directamente las cuatro rutas `/modulo/...`,
+   `/triptico` y `/cierre`; las siete deben responder 200.
 2. Confirmar que manifest, iconos, imágenes y `/assets/...` cargan sin 404.
 3. Reproducir una escena activa, avanzar, volver y comprobar seek/reintento con
    red limitada temporalmente.

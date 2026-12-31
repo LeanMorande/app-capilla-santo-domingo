@@ -6,11 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "check:hygiene": "node scripts/check-hygiene.mjs",
     "check:data": "node scripts/check-data.mjs",
     "content:scaffold": "node scripts/prepare-module.mjs scaffold",
     "content:validate": "node scripts/prepare-module.mjs validate",
-    "test": "node --test tests/data-invariants.test.mjs tests/feedback-client.test.mjs",
-    "build": "npm run check:data && vite build",
+    "test": "node --test tests/data-invariants.test.mjs tests/feedback-client.test.mjs tests/hygiene.test.mjs tests/worker.test.mjs",
+    "build": "npm run check:hygiene && npm run check:data && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

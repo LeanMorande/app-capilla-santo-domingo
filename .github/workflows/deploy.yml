@@ -21,6 +21,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Guardarraíles de repositorio y secretos
+        run: npm run check:hygiene
+
       - name: Pruebas de contenido y contratos
         run: npm test
 
