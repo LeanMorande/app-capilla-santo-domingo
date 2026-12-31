@@ -111,7 +111,9 @@ El registro `PREVIEW_ACTIVE_MODULES` está vacío. El total publicado en
 
 - No existen scripts de lint ni typecheck en `package.json`.
 - `npm run build`: correcto.
-- Vite 6.4.3 transformó 46 módulos.
+- Vite 6.4.6 transformó 46 módulos.
+- `npm audit`: 0 vulnerabilidades después de elevar Vite, `semver` y
+  `source-map-js` a versiones corregidas.
 - `dist/`: 5 archivos, 259 973 bytes (aproximadamente 253,9 KiB).
 - JS principal: 252 492 bytes, 76,76 KiB gzip.
 
