@@ -11,6 +11,7 @@ import {
 } from "../lib/audio.js";
 import { clamp, fmtTime } from "../lib/utils.js";
 import { Ic } from "./icons.jsx";
+import NetworkStatus from "./NetworkStatus.jsx";
 import PreparationView from "./PreparationView.jsx";
 import RouteUnavailable from "./RouteUnavailable.jsx";
 
@@ -322,6 +323,7 @@ export default function TripticoView({ onNavigate }) {
         <div className="app-topbar-title">
           <span>Capilla de Santo Domingo</span>
           <strong>{triptico.title}</strong>
+          <NetworkStatus compact />
         </div>
         <span className="app-topbar-balance" aria-hidden="true" />
       </header>

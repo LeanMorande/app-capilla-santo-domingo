@@ -45,13 +45,7 @@ function validateRequiredText(record, field, path, issues) {
   }
 }
 
-function validateMediaUrl(
-  record,
-  field,
-  path,
-  issues,
-  requireMedia
-) {
+function validateMediaUrl(record, field, path, issues, requireMedia) {
   if (!hasText(record?.[field])) {
     issues.push(
       issue(
@@ -59,6 +53,42 @@ function validateMediaUrl(
         "missing-media",
         `${path}.${field}`,
         `${field} todavía no está publicado.`
+      )
+    );
+  }
+}
+
+function validateDuration(
+  record,
+  field,
+  path,
+  issues,
+  requireDuration
+) {
+  const value = record?.[field];
+  const missing = value === undefined || value === null || value === "";
+
+  if (missing) {
+    if (requireDuration) {
+      issues.push(
+        issue(
+          "error",
+          "missing-duration",
+          `${path}.${field}`,
+          `${field} es obligatorio para publicar.`
+        )
+      );
+    }
+    return;
+  }
+
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    issues.push(
+      issue(
+        "error",
+        "invalid-duration",
+        `${path}.${field}`,
+        `${field} debe ser un número finito mayor que cero.`
       )
     );
   }
@@ -147,12 +177,13 @@ export function validateModuleCatalog(catalog) {
 
 /**
  * @param {unknown} guide
- * @param {{ requireMedia?: boolean, label?: string }} [options]
+ * @param {{ requireMedia?: boolean, requireDurations?: boolean, label?: string }} [options]
  * @returns {ValidationResult}
  */
 export function validateAudioGuide(guide, options = {}) {
   const label = options.label || "Guía de audio";
   const requireMedia = options.requireMedia === true;
+  const requireDurations = options.requireDurations === true;
   const issues = [];
 
   if (!guide || typeof guide !== "object") {
@@ -192,6 +223,13 @@ export function validateAudioGuide(guide, options = {}) {
 
     validateMediaUrl(scene, "imageUrl", path, issues, requireMedia);
     validateMediaUrl(scene, "audioUrl", path, issues, requireMedia);
+    validateDuration(
+      scene,
+      "durationSeconds",
+      path,
+      issues,
+      requireDurations
+    );
 
     if (hasText(scene.imageUrl) && !hasText(scene.imageAlt)) {
       issues.push(
@@ -210,12 +248,13 @@ export function validateAudioGuide(guide, options = {}) {
 
 /**
  * @param {unknown} triptych
- * @param {{ requireMedia?: boolean, label?: string }} [options]
+ * @param {{ requireMedia?: boolean, requireDurations?: boolean, label?: string }} [options]
  * @returns {ValidationResult}
  */
 export function validateTripticoData(triptych, options = {}) {
   const label = options.label || "Tríptico";
   const requireMedia = options.requireMedia === true;
+  const requireDurations = options.requireDurations === true;
   const issues = [];
 
   if (!triptych || typeof triptych !== "object") {
@@ -229,6 +268,13 @@ export function validateTripticoData(triptych, options = {}) {
   );
   validateMediaUrl(triptych, "imageUrl", "triptico", issues, requireMedia);
   validateMediaUrl(triptych, "audioUrl", "triptico", issues, requireMedia);
+  validateDuration(
+    triptych,
+    "durationSeconds",
+    "triptico",
+    issues,
+    requireDurations
+  );
 
   if (!Array.isArray(triptych.scenes) || triptych.scenes.length === 0) {
     issues.push(
@@ -296,6 +342,17 @@ export function validateTripticoData(triptych, options = {}) {
       );
     }
 
+    if (index === 0 && validStart && zone.startTime !== 0) {
+      issues.push(
+        issue(
+          "error",
+          "non-zero-start",
+          path,
+          "La primera zona debe comenzar en 0 segundos."
+        )
+      );
+    }
+
     if (!Number.isFinite(zone.zoom) || zone.zoom < 1 || zone.zoom > 6) {
       issues.push(
         issue(
@@ -337,6 +394,24 @@ export function validateTripticoData(triptych, options = {}) {
       }
     }
   });
+
+  const lastScene = triptych.scenes[triptych.scenes.length - 1];
+  const configuredDuration = lastScene?.endTime;
+  if (
+    Number.isFinite(triptych.durationSeconds) &&
+    triptych.durationSeconds > 0 &&
+    Number.isFinite(configuredDuration) &&
+    Math.abs(configuredDuration - triptych.durationSeconds) > 0.01
+  ) {
+    issues.push(
+      issue(
+        "error",
+        "duration-range-mismatch",
+        "triptico.durationSeconds",
+        "La duración declarada debe coincidir con el final de la última zona."
+      )
+    );
+  }
 
   return finishValidation(label, issues);
 }

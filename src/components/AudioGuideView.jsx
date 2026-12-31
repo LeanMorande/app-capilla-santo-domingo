@@ -11,6 +11,7 @@ import {
 } from "../lib/audio.js";
 import { clamp, fmtTime } from "../lib/utils.js";
 import { Ic } from "./icons.jsx";
+import NetworkStatus from "./NetworkStatus.jsx";
 import PreparationView from "./PreparationView.jsx";
 import RouteUnavailable from "./RouteUnavailable.jsx";
 
@@ -311,6 +312,7 @@ export default function AudioGuideView({ slug, onNavigate }) {
           <strong>
             Escena {sceneIndex + 1} de {scenes.length}
           </strong>
+          <NetworkStatus compact />
         </div>
         <span className="app-topbar-balance" aria-hidden="true" />
       </header>

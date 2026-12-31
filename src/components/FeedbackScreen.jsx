@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { appDefaults } from "../config/defaults.js";
-import { FEEDBACK_ENDPOINT } from "../config/runtime.js";
+import { feedbackClient } from "../services/feedbackClient.js";
 import { Ic } from "./icons.jsx";
 
 export default function FeedbackScreen({ onHome }) {
@@ -31,7 +31,6 @@ export default function FeedbackScreen({ onHome }) {
       const request = feedbackRequestRef.current;
       if (request) {
         feedbackRequestRef.current = null;
-        request.timedOut = true;
         request.controller?.abort();
       }
     },
@@ -47,7 +46,7 @@ export default function FeedbackScreen({ onHome }) {
   const handleSendFeedback = async () => {
     if (rating === 0 || sendState === "sending") return;
 
-    if (!FEEDBACK_ENDPOINT.trim()) {
+    if (feedbackClient.state === "disabled") {
       setSendState("error");
       setSendMessage(
         "El envío aún no está habilitado. Gracias por probar la calificación."
@@ -60,37 +59,25 @@ export default function FeedbackScreen({ onHome }) {
     const request = {
       controller:
         typeof AbortController === "function" ? new AbortController() : null,
-      timedOut: false,
     };
     feedbackRequestRef.current = request;
-    let timeout;
-    const timeoutError = new Promise((_, reject) => {
-      timeout = window.setTimeout(() => {
-        request.timedOut = true;
-        request.controller?.abort();
-        const error = new Error("El envío superó el tiempo máximo.");
-        error.name = "TimeoutError";
-        reject(error);
-      }, 12000);
-    });
 
     try {
-      const response = await Promise.race([
-        fetch(FEEDBACK_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            stars: rating,
-            comment: comment.trim(),
-            source: "capilla-santo-domingo",
-          }),
-          signal: request.controller?.signal,
-        }),
-        timeoutError,
-      ]);
+      const result = await feedbackClient.send(
+        {
+          stars: rating,
+          comment: comment.trim(),
+          source: "capilla-santo-domingo",
+        },
+        { signal: request.controller?.signal }
+      );
       if (feedbackRequestRef.current !== request) return;
-      if (!response.ok) {
-        throw new Error(`El endpoint respondió con estado ${response.status}`);
+      if (result.status === "disabled") {
+        setSendState("error");
+        setSendMessage(
+          "El envío aún no está habilitado. Gracias por probar la calificación."
+        );
+        return;
       }
       setSendState("success");
       setSendMessage("¡Muchas gracias por tu valoración!");
@@ -99,12 +86,11 @@ export default function FeedbackScreen({ onHome }) {
       console.error("No se pudo enviar la opinión:", error);
       setSendState("error");
       setSendMessage(
-        request.timedOut || error?.name === "TimeoutError"
+        error?.name === "TimeoutError"
           ? "El envío tardó demasiado. Revisá tu conexión e intentá de nuevo."
           : "No pudimos enviar la opinión. Revisá tu conexión e intentá de nuevo."
       );
     } finally {
-      window.clearTimeout(timeout);
       if (feedbackRequestRef.current === request) {
         feedbackRequestRef.current = null;
       }

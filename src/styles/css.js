@@ -654,10 +654,6 @@ img{display:block}
 @media (min-width:640px){
   body{background:radial-gradient(circle at 50% 20%,#efece4,#dcd9d0)}
 }
-@media (prefers-reduced-motion:reduce){
-  *,#root::before{animation:none !important;transition:none !important}
-}
-
 /* =====================================================================
    CAPILLA DE SANTO DOMINGO — interfaz modular, oscura y táctil
    ===================================================================== */
@@ -673,7 +669,8 @@ img{display:block}
   --app-shadow:0 20px 60px rgba(0,0,0,.38);
 }
 html,body,#root{min-height:100%;background:var(--app-bg)}
-body{margin:0;background:var(--app-bg);color:var(--app-text)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;overflow-x:hidden;background:var(--app-bg);color:var(--app-text)}
 button,input,textarea{font:inherit}
 button{-webkit-tap-highlight-color:transparent}
 .app-shell{
@@ -729,6 +726,50 @@ button{-webkit-tap-highlight-color:transparent}
   align-items:center;
   justify-content:center;
   cursor:pointer;
+}
+.network-status{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:fit-content;
+  max-width:100%;
+  min-height:32px;
+  margin:16px auto 0;
+  padding:6px 11px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;
+  color:#d8d4c9;
+  background:rgba(8,10,12,.52);
+  font-size:.78rem;
+  font-weight:750;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.network-status.compact{
+  min-height:0;
+  margin:2px auto 0;
+  padding:3px 8px;
+  border-color:transparent;
+  background:transparent;
+  font-size:.72rem;
+}
+.network-status-dot{
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  border-radius:50%;
+  background:#8dc68d;
+  box-shadow:0 0 0 3px rgba(121,190,124,.13);
+}
+.network-status.offline{
+  color:#ffe5ad;
+  border-color:rgba(224,176,68,.36);
+  background:rgba(132,87,30,.24);
+}
+.network-status.offline .network-status-dot{
+  background:#e0b044;
+  box-shadow:0 0 0 3px rgba(224,176,68,.14);
 }
 
 /* Hub */
@@ -790,6 +831,7 @@ button{-webkit-tap-highlight-color:transparent}
 .hub-modules{flex:1}
 .hub-section-heading{
   display:flex;
+  flex-wrap:wrap;
   align-items:baseline;
   justify-content:space-between;
   gap:16px;
@@ -816,7 +858,7 @@ button{-webkit-tap-highlight-color:transparent}
   width:100%;
   padding:18px 58px 18px 18px;
   display:grid;
-  grid-template-columns:64px 1fr;
+  grid-template-columns:64px minmax(0,1fr);
   align-items:center;
   gap:16px;
   text-align:left;
@@ -858,11 +900,13 @@ button{-webkit-tap-highlight-color:transparent}
   color:#fffdf7;
   font-size:clamp(1.13rem,4vw,1.32rem);
   line-height:1.25;
+  overflow-wrap:anywhere;
 }
 .hub-card-copy>span{
   color:#cbc6ba;
   font-size:.98rem;
   line-height:1.45;
+  overflow-wrap:anywhere;
 }
 .hub-status{
   position:absolute;
@@ -965,7 +1009,7 @@ button{-webkit-tap-highlight-color:transparent}
   min-height:76px;
   padding:12px clamp(14px,4vw,26px);
   display:grid;
-  grid-template-columns:52px 1fr 52px;
+  grid-template-columns:52px minmax(0,1fr) 52px;
   align-items:center;
   gap:12px;
   border-bottom:1px solid rgba(255,255,255,.1);
@@ -985,28 +1029,31 @@ button{-webkit-tap-highlight-color:transparent}
   color:#d3cec1;
   font-size:.78rem;
   letter-spacing:.04em;
+  overflow-wrap:anywhere;
 }
 .app-topbar-title strong{
   color:#fffdf7;
   font-size:clamp(.98rem,3vw,1.13rem);
   line-height:1.25;
+  overflow-wrap:anywhere;
 }
 .app-topbar-balance{width:52px;height:52px}
 .guide-screen,.triptico-screen{
   width:min(100%,980px);
-  height:100vh;
-  height:100dvh;
+  min-height:100vh;
+  min-height:100dvh;
+  height:auto;
   margin:0 auto;
   display:flex;
   flex-direction:column;
-  overflow:hidden;
+  overflow:visible;
   background:#090b0d;
   box-shadow:0 0 80px rgba(0,0,0,.45);
 }
 .guide-stage{
   position:relative;
   flex:1 1 auto;
-  min-height:0;
+  min-height:clamp(260px,48dvh,650px);
   overflow:hidden;
   isolation:isolate;
   background:#12171d;
@@ -1059,6 +1106,7 @@ button{-webkit-tap-highlight-color:transparent}
   font-size:clamp(2rem,7vw,4rem);
   line-height:1.05;
   text-wrap:balance;
+  overflow-wrap:anywhere;
 }
 .guide-copy>p:last-child{
   max-width:760px;
@@ -1066,6 +1114,7 @@ button{-webkit-tap-highlight-color:transparent}
   color:#fffdf7;
   font-size:clamp(1.05rem,3.2vw,1.28rem);
   line-height:1.52;
+  overflow-wrap:anywhere;
 }
 .guide-copy h1,.guide-copy p{
   text-shadow:0px 2px 8px rgba(0,0,0,.95),0px 0px 4px rgba(0,0,0,.8);
@@ -1107,7 +1156,11 @@ button{-webkit-tap-highlight-color:transparent}
   width:100%;
   min-width:0;
   padding-inline:12px;
+  line-height:1.18;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
+.audio-button-row .app-button svg{flex:0 0 auto}
 .audio-play-button{
   width:72px;
   height:72px;
@@ -1149,7 +1202,7 @@ button{-webkit-tap-highlight-color:transparent}
 /* Visor del tríptico */
 .triptico-workspace{
   flex:1 1 auto;
-  min-height:0;
+  min-height:clamp(260px,45dvh,620px);
   padding:clamp(12px,3vw,24px);
   background:radial-gradient(circle at center,#262b31,#080a0c 72%);
 }
@@ -1209,6 +1262,7 @@ button{-webkit-tap-highlight-color:transparent}
   padding:clamp(20px,5vw,38px);
   text-align:center;
   text-shadow:0px 2px 8px rgba(0,0,0,.95),0px 0px 4px rgba(0,0,0,.8);
+  overflow-wrap:anywhere;
 }
 .triptico-caption span{
   color:#f0dc96;
@@ -1261,6 +1315,7 @@ button{-webkit-tap-highlight-color:transparent}
   font-size:.78rem;
   line-height:1.2;
   cursor:pointer;
+  overflow-wrap:anywhere;
 }
 .triptico-zone-buttons button span{
   color:#bdb8ad;
@@ -1353,9 +1408,9 @@ button{-webkit-tap-highlight-color:transparent}
 }
 @media (max-width:480px){
   .hub-screen{padding-inline:14px}
-  .hub-card{grid-template-columns:56px 1fr;gap:12px;min-height:126px;padding:17px 48px 17px 16px}
+  .hub-card{grid-template-columns:56px minmax(0,1fr);gap:12px;min-height:126px;padding:42px 48px 17px 16px}
   .hub-card-icon{width:56px;height:56px;border-radius:16px}
-  .hub-status{font-size:.66rem;right:10px;top:10px}
+  .hub-status{max-width:calc(100% - 20px);font-size:.66rem;right:10px;top:10px}
   .audio-button-row{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:7px}
   .audio-play-button{width:64px;height:64px}
   .audio-button-row .app-button{min-height:54px;font-size:.88rem;padding-inline:8px;gap:4px}
@@ -1374,5 +1429,26 @@ button{-webkit-tap-highlight-color:transparent}
   .audio-button-row{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr)}
   .triptico-caption p{font-size:.94rem}
   .feedback-screen .fin-eval{gap:14px}
+}
+@media (max-width:430px){
+  .app-topbar{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;padding-inline:10px}
+  .app-topbar-balance{width:48px;height:48px}
+  .app-icon-button{width:48px;height:48px}
+  .audio-button-row .app-button{padding-inline:6px}
+  .triptico-reset-button{max-width:calc(100% - 24px);font-size:.9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,
+  *::before,
+  *::after{
+    animation:none !important;
+    transition:none !important;
+    scroll-behavior:auto !important;
+  }
+  .hub-card:hover,.hub-card:focus-visible,.hub-card:active,
+  .app-button:active,.app-icon-button:active,.audio-play-button:active,
+  .fin-star-btn:hover,.fin-star-btn:focus-visible,.fin-star-btn:active{
+    transform:none !important;
+  }
 }
 `;

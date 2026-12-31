@@ -1,5 +1,6 @@
 import { getVisibleModules } from "../data/modules.js";
 import { Ic } from "./icons.jsx";
+import NetworkStatus from "./NetworkStatus.jsx";
 
 const moduleIcons = {
   baptism: Ic.Baptism,
@@ -24,6 +25,7 @@ export default function HomeHub({ onNavigate }) {
           Elegí una experiencia. Los textos, imágenes y botones están diseñados
           para leerse y tocarse con comodidad.
         </p>
+        <NetworkStatus />
       </header>
 
       <section className="hub-modules" aria-labelledby="hub-modules-title">

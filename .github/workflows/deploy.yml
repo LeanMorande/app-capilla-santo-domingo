@@ -21,6 +21,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Pruebas de contenido y contratos
+        run: npm test
+
       - name: Build (genera dist/)
         run: npm run build
 
